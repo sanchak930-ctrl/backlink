@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #12201b;
+  --raised: #ffffff;
+  --tint: #f1f5f2;
+  --muted: #54625c;
+  --line: #dce4df;
+  --field: #87978e;
+  --brand: #14573f;
+  --brand-strong: #0d4230;
+  --on-brand: #ffffff;
+  --band: #0f2a22;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1310;
+    --foreground: #e7eeea;
+    --raised: #131e1a;
+    --tint: #1b2923;
+    --muted: #9dafa6;
+    --line: #26362f;
+    --field: #60756a;
+    --brand: #86d3ae;
+    --brand-strong: #a5e2c5;
+    --on-brand: #06251a;
+    --band: #0f2a22;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+  --color-band: var(--band);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--brand);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
