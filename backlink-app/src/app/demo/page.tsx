@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Outreach } from "@/components/outreach";
 import { PageShell } from "@/components/page-shell";
+import { getAccess } from "@/lib/access";
 import { DEMO_DATA } from "@/lib/demo";
 import { mailAccount } from "@/lib/mailer";
 import { settingsReady } from "@/lib/outreach";
@@ -11,16 +11,17 @@ import { readOutreach } from "@/lib/outreach-store";
 
 export const metadata: Metadata = { title: "Demo | Backlink Outreach" };
 
-/** Made-up sites, but the saved website details and template, so drafts look like the real email. */
+/** Made-up sites. The owner also sees their saved details, so drafts look like the real email. */
 async function DemoOutreach() {
-  await connection();
-  const { settings } = await readOutreach();
+  const access = await getAccess();
+  const isOwner = access === "open" || access === "loggedIn";
+  const settings = isOwner ? (await readOutreach()).settings : DEMO_DATA.settings;
   return (
     <Outreach
       demo
       initial={settingsReady(settings) ? { ...DEMO_DATA, settings } : DEMO_DATA}
       sources={{ free: true, paid: true }}
-      sendFrom={mailAccount()?.user ?? "your Gmail address (not set up yet)"}
+      sendFrom={(isOwner && mailAccount()?.user) || "your Gmail address (not set up yet)"}
     />
   );
 }

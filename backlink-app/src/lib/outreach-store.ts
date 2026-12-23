@@ -15,6 +15,7 @@ export const updateOutreach = store.update;
 export async function patchProspect(id: string, patch: Partial<Prospect>) {
   let updated: Prospect | null = null;
   await updateOutreach((data) => {
+    updated = null;
     const current = data.prospects.find((p) => p.id === id);
     if (!current) return null;
     const next = { ...current, ...patch };

@@ -1,9 +1,9 @@
-import { rejectOutsiders } from "@/lib/local-only";
+import { requireAccess } from "@/lib/access";
 import type { Settings } from "@/lib/outreach";
 import { updateOutreach } from "@/lib/outreach-store";
 
 export async function PUT(request: Request) {
-  const rejected = rejectOutsiders(request);
+  const rejected = await requireAccess(request);
   if (rejected) return rejected;
 
   const body = await request.json().catch(() => null);

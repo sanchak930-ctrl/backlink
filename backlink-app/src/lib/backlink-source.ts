@@ -54,7 +54,7 @@ const cleanDomain = (value: string) => value.toLowerCase().replace(/^www\./, "")
 
 async function fromCrawlGraph(domain: string): Promise<BacklinkLookup> {
   const key = process.env.CRAWLGRAPH_API_KEY?.trim();
-  if (!key) throw new SourceError("Add CRAWLGRAPH_API_KEY to the .env.local file first");
+  if (!key) throw new SourceError("Add CRAWLGRAPH_API_KEY to the app's settings first");
 
   const base = process.env.CRAWLGRAPH_API_URL || "https://crawlgraph.com/api/v1";
   const { res, body } = await post("CrawlGraph", `${base}/backlinks`, `Bearer ${key}`, {
@@ -63,7 +63,7 @@ async function fromCrawlGraph(domain: string): Promise<BacklinkLookup> {
     sort: "authority",
   });
   if (!res.ok) {
-    if (res.status === 401) throw new SourceError("CrawlGraph rejected the API key in .env.local");
+    if (res.status === 401) throw new SourceError("CrawlGraph rejected the API key in the app's settings");
     if (res.status === 429) {
       throw new SourceError("CrawlGraph's limit is reached. The free plan allows 15 lookups a month.");
     }
@@ -92,7 +92,7 @@ async function fromCrawlGraph(domain: string): Promise<BacklinkLookup> {
 
 async function fromDataForSeo(domain: string): Promise<BacklinkLookup> {
   const login = dataForSeoLogin();
-  if (!login) throw new SourceError("Add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to the .env.local file first");
+  if (!login) throw new SourceError("Add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to the app's settings first");
 
   const base = process.env.DATAFORSEO_API_URL || "https://api.dataforseo.com/v3";
   const { res, body } = await post(

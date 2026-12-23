@@ -1,4 +1,4 @@
-import { rejectOutsiders } from "@/lib/local-only";
+import { requireAccess } from "@/lib/access";
 import { mailAccount, MailError, sendMail } from "@/lib/mailer";
 import { isEmail } from "@/lib/outreach";
 import { patchProspect, updateOutreach } from "@/lib/outreach-store";
@@ -9,7 +9,7 @@ const DAILY_LIMIT = 40;
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 export async function POST(request: Request, ctx: RouteContext<"/api/outreach/prospects/[id]/send">) {
-  const rejected = rejectOutsiders(request);
+  const rejected = await requireAccess(request);
   if (rejected) return rejected;
 
   const { id } = await ctx.params;
@@ -23,7 +23,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/outreach/pr
   if (subject.length > 300 || text.length > 20_000) return fail("The email is too long", 400);
   const placeholder = `${subject} ${text}`.match(/\{\w+\}/);
   if (placeholder) return fail(`Replace ${placeholder[0]} in the email before sending`, 400);
-  if (!mailAccount()) return fail("Add GMAIL_USER and GMAIL_APP_PASSWORD to the .env.local file first", 503);
+  if (!mailAccount()) return fail("Add GMAIL_USER and GMAIL_APP_PASSWORD to the app's settings first", 503);
 
   // Claim the prospect before sending, so a double click cannot send twice.
   let problem: string | null = "Site not found";

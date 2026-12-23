@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { findLinkingSites, isPlatform, SourceError } from "@/lib/backlink-source";
-import { rejectOutsiders } from "@/lib/local-only";
+import { requireAccess } from "@/lib/access";
 import type { Prospect, SourceId } from "@/lib/outreach";
 import { readOutreach, updateOutreach } from "@/lib/outreach-store";
 import { parseHttpUrl } from "@/lib/url";
 
 export async function POST(request: Request) {
-  const rejected = rejectOutsiders(request);
+  const rejected = await requireAccess(request);
   if (rejected) return rejected;
 
   const body = await request.json().catch(() => null);

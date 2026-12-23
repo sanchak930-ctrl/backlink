@@ -144,7 +144,7 @@ function DraftDialog({ api, prospect, settings, sendFrom, onClose, onSent }: {
     >
       <h2 id="draft-title" className="text-2xl font-bold tracking-tight break-words">Email to {prospect.domain}</h2>
       <p className={`mt-1 text-sm ${muted}`}>
-        {sendFrom ? `Sends from ${sendFrom}.` : "Add your Gmail details to .env.local to send."} Check it and make any changes first.
+        {sendFrom ? `Sends from ${sendFrom}.` : "Add your Gmail details to the app's settings to send."} Check it and make any changes first.
       </p>
       <form onSubmit={send} className="mt-6 grid gap-5 text-sm font-semibold">
         <label>
@@ -172,10 +172,12 @@ function DraftDialog({ api, prospect, settings, sendFrom, onClose, onSent }: {
   );
 }
 
-export function Outreach({ initial, sources, sendFrom, demo = false }: {
+export function Outreach({ initial, sources, sendFrom, hosted = false, demo = false }: {
   initial: OutreachData;
   sources: Record<SourceId, boolean>;
   sendFrom: string | null;
+  /** Running online, where settings live in Vercel instead of .env.local */
+  hosted?: boolean;
   /** Use made-up responses instead of the real API */
   demo?: boolean;
 }) {
@@ -283,7 +285,7 @@ export function Outreach({ initial, sources, sendFrom, demo = false }: {
     <>
       {(!hasSource || !sendFrom) && (
         <div className="mb-4 rounded-2xl bg-amber-100 px-5 py-4 sm:px-7 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-200">
-          <p className="font-medium">Finish setup in the file backlink-app/.env.local</p>
+          <p className="font-medium">{hosted ? "Finish setup in Vercel: Settings, Environment Variables, then redeploy" : "Finish setup in the file backlink-app/.env.local"}</p>
           <ul className="mt-1 list-disc pl-5">
             {!hasSource && (
               <li>
@@ -324,13 +326,14 @@ export function Outreach({ initial, sources, sendFrom, demo = false }: {
           ))}
           {source === "free" && !sources.free && (
             <p className="text-sm sm:col-span-2">
-              The button is off because no CrawlGraph key is saved. Add it after CRAWLGRAPH_API_KEY= in
-              backlink-app/.env.local, save the file, then refresh this page.
+              The button is off because no CrawlGraph key is saved. {hosted
+                ? "Add CRAWLGRAPH_API_KEY in Vercel under Settings, Environment Variables, then redeploy."
+                : "Add it after CRAWLGRAPH_API_KEY= in backlink-app/.env.local, save the file, then refresh this page."}
             </p>
           )}
           {source === "paid" && !sources.paid && (
             <p className="text-sm sm:col-span-2">
-              To use this, add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to backlink-app/.env.local.{" "}
+              To use this, add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD {hosted ? "in Vercel's Environment Variables, then redeploy" : "to backlink-app/.env.local"}.{" "}
               <a className="text-brand underline underline-offset-4" href="https://app.dataforseo.com/api-access" target="_blank" rel="noreferrer">Get them from DataForSEO</a>
             </p>
           )}

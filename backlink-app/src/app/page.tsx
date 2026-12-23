@@ -1,19 +1,27 @@
-import { connection } from "next/server";
 import { Suspense } from "react";
+import { LoginForm, LogoutButton, PasswordMissing } from "@/components/login";
 import { Outreach } from "@/components/outreach";
 import { PageShell } from "@/components/page-shell";
+import { getAccess, isHosted } from "@/lib/access";
 import { configuredSources } from "@/lib/backlink-source";
 import { mailAccount } from "@/lib/mailer";
 import { readOutreach } from "@/lib/outreach-store";
 
 async function OutreachData() {
-  await connection();
+  // Check before reading anything: saved contacts must not reach visitors who are logged out.
+  const access = await getAccess();
+  if (access === "unconfigured") return <PasswordMissing />;
+  if (access === "loggedOut") return <LoginForm />;
   return (
-    <Outreach
-      initial={await readOutreach()}
-      sources={configuredSources()}
-      sendFrom={mailAccount()?.user ?? null}
-    />
+    <>
+      <Outreach
+        initial={await readOutreach()}
+        sources={configuredSources()}
+        sendFrom={mailAccount()?.user ?? null}
+        hosted={await isHosted()}
+      />
+      {access === "loggedIn" && <LogoutButton />}
+    </>
   );
 }
 

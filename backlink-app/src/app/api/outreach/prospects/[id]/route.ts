@@ -1,10 +1,10 @@
-import { rejectOutsiders } from "@/lib/local-only";
+import { requireAccess } from "@/lib/access";
 import type { Prospect } from "@/lib/outreach";
 import { updateOutreach } from "@/lib/outreach-store";
 
 /** Skips a prospect, or puts it back on the list. Sent prospects cannot be changed. */
 export async function PATCH(request: Request, ctx: RouteContext<"/api/outreach/prospects/[id]">) {
-  const rejected = rejectOutsiders(request);
+  const rejected = await requireAccess(request);
   if (rejected) return rejected;
 
   const { id } = await ctx.params;
@@ -16,6 +16,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/outreach/p
 
   let updated: Prospect | undefined;
   await updateOutreach((data) => {
+    updated = undefined;
     const current = data.prospects.find((p) => p.id === id);
     if (!current || current.outreach === "sent") return null;
     updated = { ...current, outreach, sentTo: null, sentAt: null };

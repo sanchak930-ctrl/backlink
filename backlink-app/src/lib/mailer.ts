@@ -18,7 +18,7 @@ export function mailAccount() {
 
 export async function sendMail(mail: { fromName: string; to: string; subject: string; text: string }) {
   const account = mailAccount();
-  if (!account) throw new MailError("Add GMAIL_USER and GMAIL_APP_PASSWORD to the .env.local file first");
+  if (!account) throw new MailError("Add GMAIL_USER and GMAIL_APP_PASSWORD to the app's settings first");
 
   const transport = process.env.SMTP_URL
     ? nodemailer.createTransport(process.env.SMTP_URL)
